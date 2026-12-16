@@ -1,3 +1,14 @@
+## Project Information
+
+**Group Number:** 28  
+**Track:** Track B
+
+**Group Members:**
+- Kainoa Tomikawa
+- Susan Huang
+- Viraj Gupta
+- Aashni Joshi
+
 # Manhattan Affordable Housing and Neighborhood Income
 
 This project looks at whether the location of affordable housing projects across Manhattan is associated with neighborhood household income and renter cost burden, using the 38 Manhattan 2020 Neighborhood Tabulation Areas (NTAs) as the unit of analysis.
