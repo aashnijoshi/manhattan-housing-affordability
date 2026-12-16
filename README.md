@@ -18,7 +18,9 @@ manhattan-housing-affordability/
 ├── analysis/
 │   ├── __init__.py
 │   ├── data_processing.py
-│   └── visualize.py
+│   ├── visualize.py
+│   └── map_template.html
+├── main.py
 ├── visualizations/
 ├── README.md
 ├── requirements.txt
@@ -130,7 +132,37 @@ data/processed/
 
 The raw files should not be edited manually.
 
-## Running the Analysis
+## Regenerating the final figures
+
+From the repository root with Python 3.12:
+
+```bash
+python -m pip install -r requirements.txt
+python main.py
+```
+
+`main.py` reads the committed snapshots in `data/raw/`, rebuilds the analysis in memory, prints the spatial-join audit, and writes five numbered figures to `visualizations/`. Open either HTML file directly in a browser. Both embed the map geometry, data, styles and scripts and work offline. The PNGs are exported at 240 dpi.
+
+| Figure | Output | Purpose |
+|---|---|---|
+| 1 | [`map_income_hpd_buildings.html`](visualizations/map_income_hpd_buildings.html) | Locate HPD building records by mean neighborhood income, project start year and construction type. |
+| 2 | [`map_housing_need_and_provision.html`](visualizations/map_housing_need_and_provision.html) | Compare the geography of rent burden, severe rent burden and HPD counted units per 1,000 residential units. |
+| 3 | [`income_housing_outcomes.png`](visualizations/income_housing_outcomes.png) | Compare the neighborhood income gradients in HPD provision and rent burden. |
+| 4 | [`hpd_units_by_neighborhood_and_type.png`](visualizations/hpd_units_by_neighborhood_and_type.png) | Show how preservation and new construction contribute to the ten largest neighborhood totals. |
+| 5 | [`rent_burden_vs_hpd_provision.png`](visualizations/rent_burden_vs_hpd_provision.png) | Compare renter cost burden with historical HPD provision and quantify the influence of Stuyvesant Town. |
+
+The earlier notebook figures and processed snapshots remain available for provenance. Figure 3 uses the PLUTO residential-unit denominator from notebook 04. Notebook 01's exploratory scatter used ACS households.
+
+### Measures and validation
+
+- **Income.** Sum ACS B19025 aggregate household income and B11001 households within each NTA, using NYC Planning's tract-to-NTA crosswalk. Divide the sums to estimate mean household income in 2024 dollars. The pipeline excludes nine tracts with zero households and unavailable income.
+- **Rent burden.** Sum ACS B25070 renter counts before dividing. Counts at 30% and above are burdened, and counts at 50% and above are severely burdened. Both rates use renter households with a computable gross-rent-to-income ratio. The regenerated counts and rates agree with the current processed rent-burden and combined snapshots.
+- **HPD provision.** Sum HPD’s `All Counted Units` for Manhattan building records with project starts from 2014 through June 2026. A project start is the closing or marketing milestone recorded by HPD. Filter to Manhattan, remove 86 records without coordinates, deduplicate by project/building ID and inner-join points to NTA polygons with `within` in EPSG:2263. Five further records miss the polygons. The 1,394 matched records account for 73,793 units and 589 distinct projects. The 91 excluded records account for 545 counted units.
+- **Residential stock.** Use PLUTO 26v2 residential units by tax lot. The same point-in-polygon rule matches 41,688 of 42,441 Manhattan lots with known counts. The 753 unmatched lots contain 3,693 of 958,956 known residential units. Both joins use the New York Long Island State Plane CRS (EPSG:2263), a local projected CRS, before drawing the north-up maps.
+- **Choropleths.** Use fixed manual classes with rounded, interpretable thresholds, keeping income breaks constant across all timeline states. The need/provision map uses metric-specific breaks to show the observed spread of each measure. Unavailable rates use hatching. When the residential denominator is positive, an HPD numerator of zero has its own swatch. Six NTAs lack usable income and burden estimates and have zero PLUTO residential units, leaving 32 NTAs for the comparable rates and correlations.
+- **Interpretation.** Pearson coefficients weight neighborhoods equally. Stuyvesant Town remains in the full sample and is also shown in a sensitivity check. The HPD numerator measures cumulative counted starts, including preservation, against a PLUTO stock snapshot. ACS measures describe 2020–24 conditions. Treat the associations as descriptive and the NTA boundaries as one choice of geography. The calculations use ACS point estimates without propagating margins of error.
+
+## Running the exploratory notebooks
 
 1. Install the required packages from the repository root:
 

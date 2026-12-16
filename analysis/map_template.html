@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figure $figure · $title</title>
+<style>
+  :root {
+    color-scheme: light; --paper: #fbfaf5; --ink: #182c2c; --muted: #526765;
+    --line: #d9e0db; --teal: #176963; --water: #edf2f0;
+    --preservation: $preservation; --construction: $construction;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
+  figure { max-width: 1080px; padding: 24px clamp(12px, 3vw, 36px) 22px; margin: auto; }
+  header { margin-bottom: 17px; }
+  .figure-no { color: var(--teal); font-size: 11px; font-weight: 750; letter-spacing: .11em; }
+  h1 { font: 400 clamp(27px, 4.4vw, 43px)/1.06 Georgia, serif; margin: 7px 0 0; text-wrap: balance; }
+  .body {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+    grid-template-areas: "map controls" "map legend" "map detail" "map .";
+    grid-template-rows: auto auto auto 1fr; gap: 14px 20px;
+  }
+  .controls { grid-area: controls; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend, h2 { font-size: 14px; font-weight: 750; margin: 0 0 6px; padding: 0; }
+  select, button {
+    font: inherit; font-size: 13px; color: var(--ink); background: var(--paper);
+    border: 1px solid #aebeb7; border-radius: 5px; min-height: 35px;
+  }
+  select { width: 100%; padding: 5px 7px; }
+  button { padding: 4px 10px; cursor: pointer; }
+  button:hover { background: #e7efea; }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .timeline { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+  .timeline input { min-width: 0; flex: 1; accent-color: var(--teal); }
+  .timeline output { min-width: 4ch; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .status, .method, .units { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+  .status { min-height: 2.9em; }
+  .legend { grid-area: legend; border-top: 1px solid var(--line); padding-top: 10px; }
+  .units { margin: 0 0 6px; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  .legend li { display: flex; align-items: center; gap: 7px; font-size: 13px; margin: 2px 0; }
+  .swatch { display: inline-block; width: 20px; height: 10px; border: 1px solid #a5b6ad; flex: 0 0 auto; }
+  .missing { background: repeating-linear-gradient(135deg, #d6dfda 0px 2px, #eff2ef 2px 5px); }
+  .dot, .square { display: inline-block; width: 10px; height: 10px; margin: 0 5px; flex: 0 0 auto; }
+  .dot { border-radius: 50%; background: var(--preservation); }
+  .square { background: var(--construction); }
+  #building-key { margin-top: 8px; }
+  .map { grid-area: map; position: relative; overflow: hidden; background: var(--water); border-radius: 7px; }
+  svg { display: block; width: 100%; height: clamp(455px, 60vw, 600px); user-select: none; touch-action: pan-y; }
+  .neighborhood { stroke: #718a81; stroke-width: .7; cursor: pointer; }
+  .neighborhood:hover, .neighborhood:focus, .neighborhood.selected {
+    stroke: var(--ink); stroke-width: 2; outline: none; paint-order: stroke fill;
+  }
+  .building { cursor: pointer; stroke: #fffdf7; stroke-width: .75px; }
+  .preservation { fill: var(--preservation); }
+  .construction { fill: var(--construction); }
+  .building:hover, .building.selected { stroke: #182c2c; stroke-width: 1.7px; }
+  .zoom { position: absolute; bottom: 12px; right: 12px; display: flex; gap: 4px; }
+  .zoom button { min-width: 34px; font-weight: 700; }
+  .tooltip {
+    position: absolute; pointer-events: none; z-index: 2; width: max-content; max-width: min(245px, 80%);
+    background: var(--paper); border: 1px solid #aebeb7; border-radius: 5px;
+    padding: 8px 10px; font-size: 12px; box-shadow: 0 2px 10px #182c2c20;
+  }
+  .detail {
+    grid-area: detail; padding: 10px 12px; border: 1px solid var(--line);
+    border-radius: 5px; font-size: 13px; overflow-wrap: anywhere;
+  }
+  .detail p { margin: 0; color: var(--muted); }
+  .readings { margin-top: 5px; font-variant-numeric: tabular-nums; }
+  .readings li + li { margin-top: 2px; }
+  .context { font: italic 15px Georgia, serif; letter-spacing: .04em; fill: #647e78; }
+  .neighbor-label { font: 12px system-ui, sans-serif; fill: #526b64; }
+  .north { font: bold 12px system-ui, sans-serif; fill: #526b64; }
+  figcaption { margin-top: 13px; font-size: 13px; }
+  .sources { font-size: 11px; color: var(--muted); margin: 5px 0 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 640px) {
+    figure { padding-top: 15px; }
+    .body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "controls" "map" "detail" "legend"; gap: 10px; }
+    svg { height: clamp(375px, 102vw, 480px); }
+    .legend ul { display: flex; flex-wrap: wrap; column-gap: 16px; }
+    .zoom { bottom: 7px; right: 7px; }
+  }
+</style>
+</head>
+<body>
+<figure aria-labelledby="title" aria-describedby="caption">
+  <header>
+    <span class="figure-no">FIGURE 0$figure</span>
+    <h1 id="title">$title</h1>
+  </header>
+  <div class="body">
+    <div class="controls">$controls</div>
+    <div class="map" id="viewport">
+      <svg id="map" viewBox="0 0 640 610" aria-label="Manhattan neighborhood map">
+        <defs>
+          <pattern id="missing" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+            <rect width="5" height="5" fill="#eff2ef"/>
+            <path d="M0 0L0 5" stroke="#bdcbc4" stroke-width="2"/>
+          </pattern>
+        </defs>
+        <g id="neighborhoods">$paths</g>
+        <g aria-hidden="true" pointer-events="none">
+          <text class="context" x="164" y="236">Hudson River</text>
+          <text class="context" x="423" y="458">East River</text>
+          <text class="neighbor-label" x="480" y="102">The Bronx</text>
+          <text class="neighbor-label" x="470" y="319">Queens</text>
+          <text class="neighbor-label" x="443" y="514">Brooklyn</text>
+          <text class="north" x="119" y="76" text-anchor="middle">N</text>
+          <path d="M119 84V105M115 90l4-6 4 6" fill="none" stroke="#526b64" stroke-width="1.4"/>
+        </g>
+        <g id="buildings" aria-hidden="true">$points</g>
+      </svg>
+      <div class="zoom" aria-label="Map zoom">
+        <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+        <button type="button" id="zoom-in" aria-label="Zoom in on selected neighborhood or map center">+</button>
+        <button type="button" id="reset" aria-label="Reset map view">Reset</button>
+      </div>
+      <div class="tooltip" id="tooltip" hidden></div>
+    </div>
+    <section class="legend" aria-labelledby="legend-title">
+      <h2 id="legend-title"></h2>
+      <p id="legend-units" class="units"></p>
+      <ul id="legend-classes"></ul>
+      <ul id="building-key" hidden>
+        <li><span class="dot"></span>Preservation building record</li>
+        <li><span class="square"></span>New construction building record</li>
+      </ul>
+      <p class="method">$method</p>
+    </section>
+    <section class="detail" id="detail" aria-live="polite" aria-atomic="true">
+      <h2 id="detail-title">Explore a neighborhood</h2>
+      <p id="detail-note">Select a neighborhood to see its figures. Zoom in to inspect a smaller area.</p>
+      <ul class="readings" id="detail-readings"></ul>
+    </section>
+  </div>
+  <figcaption id="caption">$caption</figcaption>
+  <p class="sources">Sources · $sources</p>
+</figure>
+<script type="application/json" id="map-data">$config</script>
+<script>
+  const data = JSON.parse(document.getElementById("map-data").textContent);
+  const get = id => document.getElementById(id);
+  const map = get("map");
+  const viewport = get("viewport");
+  const tooltip = get("tooltip");
+  const areas = [...map.querySelectorAll(".neighborhood")];
+  const markers = [...map.querySelectorAll(".building")];
+  const narrow = window.matchMedia("(max-width: 640px)");
+  function fitView() {
+    return narrow.matches ? {x: 99, y: 0, w: 445, h: 610} : {x: 0, y: 0, w: 640, h: 610};
+  }
+  let initialView = fitView();
+  let view = {...initialView};
+  let current = data.initialMetric;
+  let selected = null;
+  let drag = null;
+  let skipClick = false;
+  const number = new Intl.NumberFormat("en-US");
+
+  function setItems(node, entries) {
+    node.replaceChildren(...entries.map(([label, swatch]) => {
+      const li = document.createElement("li");
+      if (swatch) {
+        const chip = document.createElement("span");
+        chip.className = "swatch";
+        if (swatch === "missing") chip.classList.add("missing");
+        else chip.style.background = swatch;
+        li.append(chip);
+      }
+      li.append(label);
+      return li;
+    }));
+  }
+
+  function paintMetric(key) {
+    current = key;
+    const metric = data.metrics[key];
+    get("legend-title").textContent = metric.title;
+    get("legend-units").textContent = metric.unit;
+    const classes = metric.labels.map((label, index) => [label, metric.colors[index]]);
+    if (metric.zero) classes.unshift(["0 counted units", "#fff"]);
+    classes.push(["Unavailable", "missing"]);
+    setItems(get("legend-classes"), classes);
+    if (get("definition")) get("definition").textContent = metric.definition;
+    for (const area of areas) {
+      const row = data.neighborhoods[area.dataset.code];
+      area.setAttribute("fill", row.colors[key]);
+      area.setAttribute("aria-label", row.name + ", " + metric.title + ": " + row.values[key]);
+    }
+    updateDetail();
+  }
+
+  function describe(mark) {
+    const building = data.buildings[mark.dataset.building];
+    const area = data.neighborhoods[building ? building.code : mark.dataset.code];
+    const periodCount = data.historical ? (visibleByArea[mark.dataset.code] || 0) : area.units;
+    if (building) {
+      return {
+        title: building.name, note: area.name + " · " + building.year + " start",
+        rows: [building.kind + " · " + number.format(building.units) + " HPD counted units",
+               "Neighborhood mean income · " + area.values[current]],
+      };
+    }
+    const rows = Object.entries(data.metrics).map(([key, metric]) => {
+      const label = metric.zero ? "HPD units per 1,000 residential units" : metric.title;
+      return label + " · " + area.values[key];
+    });
+    if (data.historical) rows.push("HPD units in timeline view · " + number.format(periodCount));
+    else rows.push("Eligible renter households · " + area.renters, "PLUTO residential units · " + area.stock);
+    return {title: area.name, note: "2020 Neighborhood Tabulation Area", rows};
+  }
+
+  function updateDetail() {
+    if (!selected) return;
+    const item = describe(selected);
+    get("detail-title").textContent = item.title;
+    get("detail-note").textContent = item.note;
+    setItems(get("detail-readings"), item.rows.map(row => [row]));
+  }
+
+  function choose(mark) {
+    if (selected) selected.classList.remove("selected");
+    selected = mark;
+    selected.classList.add("selected");
+    updateDetail();
+  }
+
+  function showTooltip(event, mark) {
+    if ((event.pointerType === "touch" && event.type !== "click") || drag) return;
+    const {title, rows} = describe(mark);
+    const heading = document.createElement("strong");
+    heading.textContent = title;
+    const content = document.createElement("ul");
+    setItems(content, rows.map(row => [row]));
+    tooltip.replaceChildren(heading, content);
+    tooltip.hidden = false;
+    positionTooltip(event);
+  }
+
+  function positionTooltip(event) {
+    if (tooltip.hidden) return;
+    const bounds = viewport.getBoundingClientRect();
+    const x = Math.max(5, Math.min(event.clientX - bounds.left + 13, bounds.width - tooltip.offsetWidth - 5));
+    const y = Math.max(5, Math.min(event.clientY - bounds.top + 13, bounds.height - tooltip.offsetHeight - 5));
+    tooltip.style.left = x + "px";
+    tooltip.style.top = y + "px";
+  }
+
+  for (const mark of [...areas, ...markers]) {
+    mark.addEventListener("pointerenter", event => showTooltip(event, mark));
+    mark.addEventListener("pointermove", positionTooltip);
+    mark.addEventListener("pointerleave", () => { tooltip.hidden = true; });
+    mark.addEventListener("click", event => {
+      if (skipClick) return;
+      choose(mark);
+      if (event.pointerType === "touch") showTooltip(event, mark);
+    });
+  }
+  for (const area of areas) {
+    area.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        choose(area);
+      }
+    });
+  }
+
+  function setView() {
+    map.setAttribute("viewBox", [view.x, view.y, view.w, view.h].join(" "));
+    map.style.touchAction = view.w < initialView.w ? "none" : "pan-y";
+    get("zoom-out").disabled = view.w >= initialView.w;
+    get("zoom-in").disabled = view.w <= initialView.w / 4;
+  }
+
+  function zoom(factor) {
+    const width = Math.min(initialView.w, Math.max(initialView.w / 4, view.w * factor));
+    const height = width * initialView.h / initialView.w;
+    const box = selected && selected.getBBox();
+    const centerX = factor < 1 && box ? box.x + box.width / 2 : view.x + view.w / 2;
+    const centerY = factor < 1 && box ? box.y + box.height / 2 : view.y + view.h / 2;
+    view = width >= initialView.w ? {...initialView}
+      : {x: centerX - width / 2, y: centerY - height / 2, w: width, h: height};
+    tooltip.hidden = true;
+    setView();
+  }
+
+  get("zoom-in").addEventListener("click", () => zoom(.62));
+  get("zoom-out").addEventListener("click", () => zoom(1 / .62));
+  function resetView() {
+    initialView = fitView();
+    view = {...initialView};
+    tooltip.hidden = true;
+    setView();
+  }
+
+  get("reset").addEventListener("click", resetView);
+  narrow.addEventListener("change", resetView);
+
+  map.addEventListener("pointerdown", event => {
+    skipClick = false;
+    if (event.pointerType === "touch") tooltip.hidden = true;
+    if (view.w >= initialView.w || event.button !== 0) return;
+    drag = {clientX: event.clientX, clientY: event.clientY, x: view.x, y: view.y,
+            scale: map.getScreenCTM().a, id: event.pointerId};
+  });
+  map.addEventListener("pointermove", event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.clientX;
+    const dy = event.clientY - drag.clientY;
+    if (!skipClick && Math.hypot(dx, dy) < 5) return;
+    if (!skipClick) map.setPointerCapture(event.pointerId);
+    skipClick = true;
+    tooltip.hidden = true;
+    view.x = Math.min(initialView.x + initialView.w - view.w / 2,
+                      Math.max(initialView.x - view.w / 2, drag.x - dx / drag.scale));
+    view.y = Math.min(initialView.h - view.h / 2, Math.max(-view.h / 2, drag.y - dy / drag.scale));
+    setView();
+  });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture", "pointerleave"]) {
+    map.addEventListener(type, () => { drag = null; });
+  }
+
+  let visibleByArea = {};
+  if (data.historical) {
+    const slider = get("year");
+    const play = get("play");
+    const years = data.buildings.map(building => building.year);
+    const min = Math.min(...years);
+    const max = Math.max(...years);
+    slider.min = min;
+    slider.max = max;
+    slider.value = max;
+    get("building-key").hidden = false;
+    let timer = null;
+
+    function refreshTimeline() {
+      const year = Number(slider.value);
+      const through = get("period").value === "through";
+      visibleByArea = {};
+      let count = 0;
+      let units = 0;
+      for (const [index, marker] of markers.entries()) {
+        const building = data.buildings[index];
+        const visible = through ? building.year <= year : building.year === year;
+        marker.toggleAttribute("hidden", !visible);
+        if (visible) {
+          count += 1;
+          units += building.units;
+          visibleByArea[building.code] = (visibleByArea[building.code] || 0) + building.units;
+        }
+      }
+      get("year-value").textContent = year;
+      const period = through && year !== min ? min + "–" + year : String(year);
+      slider.setAttribute("aria-valuetext", period + (year === max ? ", through June" : ""));
+      get("timeline-count").textContent = period + (year === max ? " (through June)" : "") +
+        " · " + number.format(count) + " building records · " + number.format(units) + " HPD units";
+      if (selected && selected.hasAttribute("hidden")) {
+        const code = data.buildings[selected.dataset.building].code;
+        choose(areas.find(area => area.dataset.code === code));
+      }
+      updateDetail();
+    }
+
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      play.textContent = "Play";
+      play.setAttribute("aria-label", "Play timeline");
+    }
+
+    play.addEventListener("click", () => {
+      if (timer !== null) return stop();
+      if (Number(slider.value) === max) slider.value = min;
+      refreshTimeline();
+      if (min === max) return;
+      play.textContent = "Pause";
+      play.setAttribute("aria-label", "Pause timeline");
+      timer = setInterval(() => {
+        slider.stepUp();
+        refreshTimeline();
+        if (Number(slider.value) === max) stop();
+      }, 700);
+    });
+    slider.addEventListener("input", () => { stop(); refreshTimeline(); });
+    get("period").addEventListener("change", () => { stop(); refreshTimeline(); });
+    refreshTimeline();
+  } else {
+    get("metric").addEventListener("change", event => {
+      tooltip.hidden = true;
+      paintMetric(event.target.value);
+    });
+  }
+  paintMetric(current);
+  setView();
+</script>
+</body>
+</html>
