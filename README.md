@@ -10,7 +10,11 @@ manhattan-housing-affordability/
 │   ├── raw/
 │   └── processed/
 ├── notebooks/
-│   └── 01_analysis.ipynb
+│   ├── 01_analysis.ipynb
+│   ├── 02_pluto_analysis.ipynb
+│   ├── 03_pluto_nta_aggregation.ipynb
+│   ├── 04_combined_analysis.ipynb
+│   └── 05_rent_burden_analysis.ipynb
 ├── analysis/
 │   ├── __init__.py
 │   ├── data_processing.py
@@ -21,9 +25,7 @@ manhattan-housing-affordability/
 └── .gitignore
 ```
 
-## Current Progress
-
-So far, the repository includes the beginning of the data cleaning and geography setup.
+## Analysis Steps
 
 In `01_analysis.ipynb`, we have:
 
@@ -74,6 +76,44 @@ visualizations/pluto_residential_units_by_land_use.png
 visualizations/pluto_residential_units_by_construction_period.png
 ```
 
+In `03_pluto_nta_aggregation.ipynb`, we have:
+
+- spatially joined the cleaned Manhattan PLUTO tax lots to the 2020 NTAs (EPSG:2263)
+- summed residential units and counted tax lots per NTA
+- matched 41,688 tax lots across all 38 NTAs (955,263 residential units); 753 unmatched lots holding 3,693 units (0.39%) were excluded
+
+```text
+data/processed/manhattan_pluto_units_by_nta.csv
+```
+
+In `05_rent_burden_analysis.ipynb`, we have:
+
+- loaded ACS 2024 B25070 (gross rent as a percentage of household income) for Manhattan tracts
+- defined rent-burdened households as those paying 30% or more of income on rent (B25070_007E–010E) and severely burdened as 50% or more (B25070_010E)
+- excluded households where rent burden is "not computed" (B25070_011E) from the renter-household denominator
+- aggregated tracts to NTAs with the DCP 2020 tract → NTA crosswalk and computed `rent_burden_pct` and `severe_rent_burden_pct`
+- mapped rent burden by NTA
+
+```text
+data/processed/manhattan_rent_burden_by_nta.csv
+visualizations/rent_burden_map.png
+```
+
+In `04_combined_analysis.ipynb`, we have:
+
+- merged NTA income and HPD units (from 01) with PLUTO residential units (from 03) and rent burden (from 05)
+- normalized affordable housing production as affordable units per 1,000 existing residential units
+- analyzed the 32 NTAs with residential units and income data (the 6 non-residential NTAs are excluded: Central Park, Highbridge Park, Inwood Hill Park, Randall's Island, United Nations, and The Battery–Governors Island–Ellis Island–Liberty Island)
+- found a correlation of **r = −0.52** between mean household income and affordable units per 1,000 residential units, and **r = −0.77** between mean household income and rent burden
+
+```text
+data/processed/manhattan_nta_income_hpd_pluto.csv
+data/processed/manhattan_nta_income_hpd_pluto_rent_burden.csv
+visualizations/income_vs_normalized_affordable_housing.html   (interactive)
+visualizations/income_vs_rent_burden.html                     (interactive)
+visualizations/map_affordable_units_per_1000_residential.png
+```
+
 ## Data
 
 Raw datasets should be stored in:
@@ -104,9 +144,14 @@ pip install -r requirements.txt
 
 4. Run each notebook top to bottom with **Kernel → Restart & Run All**:
 
+Run them in this order. **Notebook 05 must run before 04**, because 04 reads the rent-burden file that 05 writes:
+
 ```text
-notebooks/01_analysis.ipynb        HPD + ACS cleaning, spatial joins, NTA aggregation, figures
-notebooks/02_pluto_analysis.ipynb  PLUTO cleaning and housing-stock charts
+1. notebooks/01_analysis.ipynb              HPD + ACS cleaning, spatial joins, NTA aggregation, figures
+2. notebooks/02_pluto_analysis.ipynb        PLUTO cleaning and housing-stock charts
+3. notebooks/03_pluto_nta_aggregation.ipynb PLUTO residential units by NTA
+4. notebooks/05_rent_burden_analysis.ipynb  ACS rent burden by NTA and map
+5. notebooks/04_combined_analysis.ipynb     Combined NTA dataset, normalized affordability, correlations, figures
 ```
 
 Cleaning steps print how many rows each filter removed. Outputs are written to `data/processed/` and figures to `visualizations/`.
@@ -121,9 +166,11 @@ All raw files go in `data/raw/`. Projected CRS used throughout: **EPSG:2263** (N
 | 2020 Census Tracts (tract → NTA crosswalk) | NYC Dept. of City Planning | `nyct2020.shp` (+ `.shx`, `.dbf`, `.prj`) | [NYC Planning – Census Tracts](https://www.nyc.gov/content/planning/pages/resources/datasets/census-tracts) → "2020 Census Tracts", Shapefile (clipped to shoreline); unzip into `data/raw/` |
 | ACS 2024 5-Year, B19025 Aggregate Household Income | U.S. Census Bureau | `ACSDT5Y2024.B19025-Data.csv` | [data.census.gov](https://data.census.gov) → search `B19025` → Geography: Census Tract → New York → New York County → All tracts → **Download Table Data** → check only "2024 ACS 5-Year Estimates Detailed Tables", CSV → unzip and copy the `-Data.csv` |
 | ACS 2024 5-Year, B11001 Household Type (total households) | U.S. Census Bureau | `ACSDT5Y2024.B11001-Data.csv` | Same steps as above, searching `B11001` |
-| ACS 2024 5-Year, B25070 Gross Rent as % of Income | U.S. Census Bureau | `ACSDT5Y2024.B25070-Data.csv` | Same steps as above, searching `B25070` (not yet used in the analysis) |
+| ACS 2024 5-Year, B25070 Gross Rent as % of Income | U.S. Census Bureau | `ACSDT5Y2024.B25070-Data.csv` | Same steps as above, searching `B25070` (used in `05_rent_burden_analysis.ipynb`) |
 | Affordable Housing Production by Building | NYC HPD, NYC Open Data | `Affordable_Housing_Production_by_Building_20261102.csv` | [NYC Open Data hg8x-zxpr](https://data.cityofnewyork.us/Housing-Development/Affordable-Housing-Production-by-Building/hg8x-zxpr) → Export → CSV (downloaded Nov 2, 2026) |
 | PLUTO 26v2 | NYC Dept. of City Planning | `nyc_pluto.zip` (read directly; not unzipped) | [NYC Planning – PLUTO and MapPLUTO](https://www.nyc.gov/content/planning/pages/resources/datasets/mappluto-pluto-change) → PLUTO (CSV), save the zip as `data/raw/nyc_pluto.zip` |
+
+`data/raw/` also holds two reference-only files that no code reads: `acs_income.csv` and `acs_household.csv` are the data.census.gov column-label lookups for B19025 and B11001 (column code → description). The `-Table-Notes.txt` files are the Census table notes.
 
 Do **not** use the "Export" button on data.census.gov tables; it produces a transposed file without `GEO_ID`. Use "Download Table Data" so the format matches the code.
 
@@ -131,7 +178,7 @@ Do **not** use the "Export" button on data.census.gov tables; it produces a tran
 
 - **NYC 2020 Neighborhood Tabulation Areas:** the unit of analysis (38 Manhattan NTAs).
 - **NYC 2020 Census Tracts:** each tract's `NTA2020` code is used to aggregate ACS tract data to NTAs.
-- **2024 ACS 5-Year Estimates:** tract-level aggregate household income and household counts, used to compute NTA mean household income.
+- **2024 ACS 5-Year Estimates:** tract-level aggregate household income and household counts, used to compute NTA mean household income, plus gross rent as a percentage of income (B25070), used to compute NTA rent burden.
 - **NYC HPD Affordable Housing Production by Building:** affordable units started since 2014, spatially joined to NTAs.
 - **NYC PLUTO 26v2:** tax-lot data on residential units, land use, and building age.
 
