@@ -23,6 +23,7 @@ manhattan-housing-affordability/
 │   ├── raw/                   # source data, never edited by hand
 │   └── processed/             # outputs written by the code
 ├── visualizations/            # figures written by the code
+├── docs/                      # GitHub Pages report site (index.html + copies of the five final figures in docs/figures/)
 ├── requirements.txt
 ├── README.md
 └── .gitignore
@@ -61,6 +62,8 @@ Cleaning steps print how many rows each filter removed, and the spatial joins pr
 - The original notebooks in `notebooks/` can be run on their own from that folder (they use `../data/` paths). Run them in this order: 01, 02, 03, 05, 04. Notebook 05 must run before 04 because 04 reads the rent-burden file 05 writes.
 
 ## Final Figures
+
+The report website in `docs/` embeds copies of these five files from `docs/figures/`. After regenerating the figures, copy them again with `cp visualizations/{map_income_hpd_buildings.html,map_housing_need_and_provision.html,income_housing_outcomes.png,hpd_units_by_neighborhood_and_type.png,rent_burden_vs_hpd_provision.png} docs/figures/`.
 
 Open either HTML map directly in a browser. Each embeds its geometry, data, styles and scripts and works offline. The PNGs are exported at 240 dpi.
 
