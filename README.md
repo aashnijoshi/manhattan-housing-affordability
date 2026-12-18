@@ -2,6 +2,8 @@
 
 This project looks at whether the location of affordable housing projects across Manhattan is associated with neighborhood household income and renter cost burden, using the 38 Manhattan 2020 Neighborhood Tabulation Areas (NTAs) as the unit of analysis.
 
+[Read the published project report](https://aashnijoshi.github.io/manhattan-housing-affordability/)
+
 ## Project Information
 
 **Group Number:** 28  
@@ -34,7 +36,7 @@ manhattan-housing-affordability/
 │   ├── raw/                   # source data, never edited by hand
 │   └── processed/             # outputs written by the code
 ├── visualizations/            # figures written by the code
-├── docs/                      # GitHub Pages report site (index.html + copies of the five final figures in docs/figures/)
+├── docs/                      # GitHub Pages report site (index.html + published figures in docs/figures/)
 ├── requirements.txt
 ├── README.md
 └── .gitignore
@@ -75,6 +77,8 @@ Cleaning steps print how many rows each filter removed, and the spatial joins pr
 ## Final Figures
 
 The report website in `docs/` embeds copies of these five files from `docs/figures/`. After regenerating the figures, copy them again with `cp visualizations/{map_income_hpd_buildings.html,map_housing_need_and_provision.html,income_housing_outcomes.png,hpd_units_by_neighborhood_and_type.png,rent_burden_vs_hpd_provision.png} docs/figures/`.
+
+For the optional Figure 3 explorer, also copy `visualizations/income_vs_normalized_affordable_housing.html` and `visualizations/income_vs_rent_burden.html` to `docs/figures/` after running the notebook. GitHub Pages publishes `main` from `/docs`; the report uses relative asset links.
 
 Open either HTML map directly in a browser. Each embeds its geometry, data, styles and scripts and works offline. The PNGs are exported at 240 dpi.
 

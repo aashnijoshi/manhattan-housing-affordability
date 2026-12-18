@@ -1,297 +1,195 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Manhattan Affordable Housing</title>
-<meta name="description" content="Is affordable housing production across Manhattan's neighborhoods associated with household income and rent burden? CP 101 final project, Track B.">
-<style>
-  :root {
-    --paper: #fbfaf5;
-    --ink: #182c2c;
-    --muted: #526765;
-    --rule: #d9e0db;
-    --teal: #176963;
-    --teal-soft: #e1eee6;
-    --note: #fff4cc;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font: 17px/1.65 Georgia, "Iowan Old Style", "DejaVu Serif", serif;
-  }
-  header, main, footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
-  header { padding-top: 56px; padding-bottom: 8px; }
-  .kicker {
-    font: 700 12px/1.2 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--teal); margin: 0 0 12px;
-  }
-  h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.15; margin: 0 0 14px; font-weight: 600; }
-  .dek { font-size: 19px; color: var(--muted); margin: 0 0 18px; }
-  .byline { font: 14px/1.5 system-ui, sans-serif; color: var(--muted); margin: 0; }
-  nav {
-    font: 14px/1.6 system-ui, sans-serif; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
-    margin: 28px 0 8px; padding: 10px 0;
-  }
-  nav a { color: var(--ink); text-decoration: none; margin-right: 14px; white-space: nowrap; }
-  nav a:hover { color: var(--teal); text-decoration: underline; }
-  h2 {
-    font-size: 26px; line-height: 1.25; margin: 52px 0 12px; font-weight: 600;
-    padding-top: 12px; border-top: 2px solid var(--ink);
-  }
-  h3 { font: 700 15px/1.4 system-ui, sans-serif; margin: 28px 0 6px; letter-spacing: .01em; }
-  p, li { margin: 0 0 14px; }
-  ul { padding-left: 22px; }
-  a { color: var(--teal); }
-  strong { font-weight: 700; }
-  code { font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace; background: #eef1ec; padding: 1px 4px; border-radius: 3px; }
-  pre { font: 13.5px/1.5 ui-monospace, Menlo, Consolas, monospace; background: #eef1ec; padding: 14px 16px; border-radius: 4px; overflow-x: auto; }
-  .takeaway {
-    background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 14px 18px; margin: 22px 0;
-  }
-  .takeaway p:last-child { margin-bottom: 0; }
-  .rq { font-style: italic; }
-  table { width: 100%; border-collapse: collapse; font: 14px/1.45 system-ui, sans-serif; margin: 10px 0 20px; }
-  th, td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--rule); }
-  th { font-weight: 700; border-bottom: 1.5px solid var(--ink); }
-  td.num, th.num { text-align: right; white-space: nowrap; }
-  .table-wrap { overflow-x: auto; }
-  figure.wide {
-    margin: 30px calc(50% - min(50vw, 560px)); padding: 0 16px;
-  }
-  figure.wide iframe { display: block; width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); height: 900px; }
-  figure.wide img { display: block; width: 100%; max-width: 1120px; margin: 0 auto; border: 1px solid var(--rule); border-radius: 4px; }
-  figcaption { max-width: 728px; margin: 10px auto 0; font: 14px/1.55 system-ui, sans-serif; color: var(--ink); }
-  figcaption .label { font-weight: 700; color: var(--teal); }
-  figcaption p { margin: 0 0 6px; }
-  figcaption .why { color: var(--muted); }
-  .open-link { font: 13px/1.4 system-ui, sans-serif; text-align: right; max-width: 1120px; margin: 6px auto 0; }
-  footer { padding: 40px 16px 60px; font: 14px/1.6 system-ui, sans-serif; color: var(--muted); }
-  footer h2 { font-family: Georgia, serif; color: var(--ink); }
-  footer li { margin-bottom: 8px; }
-  @media (max-width: 640px) {
-    body { font-size: 16px; }
-    figure.wide { margin: 24px -16px; }
-    figure.wide iframe { height: 1250px; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manhattan Housing Affordability | CYPLAN 101</title>
+  <meta name="description" content="A neighborhood-level analysis of where Manhattan’s HPD affordable housing projects began, how provision relates to income, and where renter cost burden is highest.">
+  <link rel="canonical" href="https://aashnijoshi.github.io/manhattan-housing-affordability/">
+  <link rel="stylesheet" href="assets/report.css">
+  <script src="assets/figures.js" defer></script>
 </head>
-<body>
+<body id="top">
+  <a class="skip" href="#main-content">Skip to main content</a>
+  <header class="masthead shell">
+    <p class="course">UC Berkeley <span>·</span> CYPLAN 101</p>
+    <nav aria-label="Report sections">
+      <a href="#results">Results</a>
+      <a href="#data">Data</a>
+      <a href="#methods">Methods</a>
+      <a href="#limitations">Limitations</a>
+      <a href="#reproducibility">Reproduce</a>
+    </nav>
+  </header>
 
-<header>
-  <p class="kicker">CP 101 Final Project · Track B</p>
-  <h1>Who gets Manhattan’s affordable housing?</h1>
-  <p class="dek">HPD affordable housing production, household income and rent burden across Manhattan’s 38 neighborhoods, 2014–2026.</p>
-  <p class="byline">Group 28 · Aashni Joshi, Kainoa Tomikawa, Viraj Gupta, Susan Huang · December 2026 · <a href="https://github.com/aashnijoshi/manhattan-housing-affordability">Code and data on GitHub</a></p>
-  <nav aria-label="Sections">
-    <a href="#introduction">1. Introduction</a>
-    <a href="#data">2. Data</a>
-    <a href="#methods">3. Methods</a>
-    <a href="#results">4. Results</a>
-    <a href="#limitations">5. Limitations</a>
-    <a href="#reproducibility">6. Reproducibility</a>
-    <a href="#ai">7. AI disclosure</a>
-  </nav>
-</header>
+  <main id="main-content">
+    <header class="hero shell" id="introduction">
+      <div class="hero-copy">
+        <p class="eyebrow">Final project · Track B · Group 28</p>
+        <h1>Manhattan Housing Affordability</h1>
+        <p class="question">Are affordable housing projects in Manhattan concentrated in lower-income neighborhoods?</p>
+        <p class="byline">Aashni Joshi, Kainoa Tomikawa, Viraj Gupta and Susan Huang</p>
+        <p class="date">December 2026</p>
+        <a class="button" href="#results">Explore the findings <span aria-hidden="true">↓</span></a>
+      </div>
+      <a class="hero-map" href="#figure-1" aria-label="Explore the project starts and neighborhood income map">
+        <img src="assets/manhattan-map.webp" width="870" height="1170" alt="" fetchpriority="high">
+      </a>
+    </header>
 
-<main>
+    <section class="intro reading" aria-labelledby="intro-title">
+      <h2 id="intro-title">Where the city counts affordable housing</h2>
+      <p>Nearly 48% of Manhattan renter households with a computable rent-to-income ratio spend at least 30% of their income on gross rent. The city’s Department of Housing Preservation and Development (HPD) supports affordability through new construction and preservation. For planners, community boards and housing advocates, the geography of those projects matters when weighing investment in high-burden neighborhoods and access to affordable homes across the borough.</p>
+      <p>We compare HPD project starts from 2014 through June 2026 across Manhattan’s 38 Neighborhood Tabulation Areas (NTAs). We measure concentration using HPD counted units relative to the local housing stock, and compare that rate with mean household income and rent burden.</p>
+    </section>
 
-<!-- ============================ 1. INTRODUCTION ============================ -->
-<h2 id="introduction">1. Introduction</h2>
+    <section class="results shell" id="results" aria-labelledby="results-title">
+      <div class="section-lead reading">
+        <p class="eyebrow">Results</p>
+        <h2 id="results-title">A clear income gradient, an uneven match to need</h2>
+        <p>The seven neighborhoods with mean household income below $100,000 accounted for 32,274 of the 73,793 spatially matched HPD units. Their share of those units was more than twice their share of Manhattan’s matched residential stock.</p>
+      </div>
+      <div class="share-panel reading" aria-label="Shares accounted for by the seven neighborhoods with mean income below 100,000 dollars">
+        <div class="share-line">
+          <p>HPD counted units <strong>43.7%</strong></p>
+          <div class="track" aria-hidden="true"><span style="--share: 43.7%"></span></div>
+        </div>
+        <div class="share-line">
+          <p>PLUTO residential stock <strong>18.3%</strong></p>
+          <div class="track stock" aria-hidden="true"><span style="--share: 18.3%"></span></div>
+        </div>
+      </div>
 
-<p>Nearly half of Manhattan’s renters (48%) spend 30% or more of their income on rent. New York City’s Department of Housing Preservation and Development (HPD) responds by financing and regulating affordable units, either by building new ones or by preserving existing ones under long-term affordability agreements. Where those units go is a policy choice. Placing them in lower-income neighborhoods targets need but can concentrate subsidized housing. Placing them in high-income neighborhoods opens access to well-resourced areas but costs more per unit. This debate runs through the city’s housing plans and fair-housing obligations.</p>
+      <div class="story reading">
+        <h3>Project starts cluster in Harlem and East Harlem</h3>
+        <p>Figure 1 separates the geography of project starts from their timing. It shows 1,394 building records linked to 589 distinct projects. Use the timeline to isolate a start year or see records accumulate. The neighborhood income layer stays fixed at its 2020–24 ACS estimate.</p>
+      </div>
+      <figure class="exhibit map-exhibit" id="figure-1">
+        <iframe class="map-frame" src="figures/map_income_hpd_buildings.html" title="Figure 1. HPD project starts by year and neighborhood mean household income" loading="lazy"></iframe>
+        <figcaption><span>Explore by start year or by neighborhood.</span><a href="figures/map_income_hpd_buildings.html">Open standalone map <span aria-hidden="true">↗</span></a></figcaption>
+      </figure>
+      <p class="reading follow">The concentration of building records in Harlem and East Harlem shows where HPD activity was visible on the ground. Individual markers represent building records, so the residential-unit rate in Figure 2 helps compare areas with different housing stocks.</p>
 
-<p>This report is written for city planners, housing advocates and community boards who need a neighborhood-level picture of where HPD units have gone relative to income and renter hardship. The people affected are Manhattan’s renter households, and especially the cost-burdened ones.</p>
+      <div class="story reading">
+        <h3>Washington Heights and East Harlem tell different stories</h3>
+        <p>Figure 2 puts need and provision on identical boundaries. Washington Heights (South) had the highest rent burden, at 59.1%, and 107 HPD units per 1,000 residential units. East Harlem (South) had a lower burden rate of 52.3% and 282 HPD units per 1,000. Severe burden peaked in Manhattanville–West Harlem at 34.5%.</p>
+      </div>
+      <figure class="exhibit map-exhibit" id="figure-2">
+        <iframe class="map-frame" src="figures/map_housing_need_and_provision.html" title="Figure 2. Rent burden, severe rent burden and HPD provision by neighborhood" loading="lazy"></iframe>
+        <figcaption><span>Switch measures to compare the same neighborhoods.</span><a href="figures/map_housing_need_and_provision.html">Open standalone map <span aria-hidden="true">↗</span></a></figcaption>
+      </figure>
 
-<p class="rq"><strong>Research question:</strong> Across Manhattan’s 38 2020 Neighborhood Tabulation Areas (NTAs), is the number of HPD affordable units started between January 2014 and June 2026, relative to each neighborhood’s housing stock, associated with mean household income and renter cost burden (ACS 2020–24)?</p>
+      <div class="story reading">
+        <h3>Lower income is associated with higher provision</h3>
+        <p>Figure 3 compares both gradients in the same 32 NTAs. Mean household income correlates negatively with HPD provision (Pearson <i>r</i> = −0.52) and rent burden (<i>r</i> = −0.77). The income–provision correlation is −0.72 when Stuyvesant Town–Peter Cooper Village is excluded. The full-sample scatterplot keeps that neighborhood visible because its preservation deal is part of the borough’s history.</p>
+      </div>
+      <figure class="exhibit chart" id="figure-3">
+        <img src="figures/income_housing_outcomes.png" width="2832" height="1584" loading="lazy" alt="Two neighborhood scatterplots. Income is negatively associated with HPD provision and with rent burden. Stuyvesant Town sits above the rest on provision.">
+        <figcaption><span>Figure 3. Mean income, HPD provision and rent burden.</span><a href="figures/income_housing_outcomes.png">View full-size chart <span aria-hidden="true">↗</span></a></figcaption>
+      </figure>
+      <details class="chart-explorer reading">
+        <summary>Explore individual neighborhoods in the income charts</summary>
+        <div class="chart-controls" hidden>
+          <label for="chart-select">Compare income with</label>
+          <select id="chart-select">
+            <option value="figures/income_vs_normalized_affordable_housing.html">HPD provision</option>
+            <option value="figures/income_vs_rent_burden.html">Rent burden</option>
+          </select>
+        </div>
+        <iframe class="detail-chart" hidden title="Interactive scatterplot of mean household income and HPD provision"></iframe>
+        <p class="chart-source">Sources · U.S. Census Bureau, 2020–24 ACS · NYC HPD · NYC Planning, PLUTO 26v2</p>
+        <p class="standalone-links"><a href="figures/income_vs_normalized_affordable_housing.html">Open provision chart</a> <a href="figures/income_vs_rent_burden.html">Open rent-burden chart</a></p>
+      </details>
 
-<div class="takeaway">
-  <p><strong>Main takeaway:</strong> Lower-income neighborhoods have both more HPD units per 1,000 homes (r = −0.52) and higher rent burden (r = −0.77). HPD provision follows rent burden only loosely (r = +0.22), and that number depends heavily on one outlier: Stuyvesant Town’s 5,000 preserved units. Without it, the association rises to +0.68. About 78% of Manhattan’s HPD units are preservation of existing housing, not new construction.</p>
-</div>
+      <div class="story reading">
+        <h3>Preservation accounts for most of the units</h3>
+        <p>Figure 4 breaks the ten largest neighborhood totals into preservation and new construction. Harlem (North) leads with 8,124 counted units. Across Manhattan, 57,584 units, or 78.0% of the matched total, came from preservation. One 2015 preservation project accounts for all 5,000 counted units in Stuyvesant Town–Peter Cooper Village.</p>
+      </div>
+      <figure class="exhibit chart" id="figure-4">
+        <img src="figures/hpd_units_by_neighborhood_and_type.png" width="2832" height="1800" loading="lazy" alt="Stacked bars rank the ten NTAs with the most counted units. Harlem North leads, with preservation comprising most of its total.">
+        <figcaption><span>Figure 4. Preservation and new construction in the ten highest-count NTAs.</span><a href="figures/hpd_units_by_neighborhood_and_type.png">View full-size chart <span aria-hidden="true">↗</span></a></figcaption>
+      </figure>
 
-<p><strong>Scale matters (MAUP).</strong> All results are for NTAs. Because of the modifiable areal unit problem, the correlations could be stronger, weaker or even reversed if we used census tracts, community districts or differently drawn boundaries. One large project can dominate a small NTA, as Stuyvesant Town shows.</p>
+      <div class="story reading">
+        <h3>One project changes the borough-wide relationship</h3>
+        <p>Figure 5 pairs provision directly with rent burden. The full-sample correlation is +0.22 and rises to +0.68 without Stuyvesant Town, which combines the highest provision rate with the lowest rent burden. The median guides also show places such as Morningside Heights, with above-median burden (51.9%) and below-median provision (22 per 1,000).</p>
+      </div>
+      <figure class="exhibit chart" id="figure-5">
+        <img src="figures/rent_burden_vs_hpd_provision.png" width="2352" height="1704" loading="lazy" alt="Rent burden versus HPD provision, with dashed median lines. Stuyvesant Town is far above other neighborhoods and has the lowest rent burden.">
+        <figcaption><span>Figure 5. Rent burden and historical HPD provision across 32 NTAs.</span><a href="figures/rent_burden_vs_hpd_provision.png">View full-size chart <span aria-hidden="true">↗</span></a></figcaption>
+      </figure>
+    </section>
 
-<!-- ============================ 2. DATA ============================ -->
-<h2 id="data">2. Data Sources &amp; Cleaning</h2>
+    <section class="chapter shell" id="data" aria-labelledby="data-title">
+      <h2 id="data-title">Data and cleaning</h2>
+      <div class="chapter-body">
+        <dl class="source-list">
+          <div><dt>NYC HPD building records</dt><dd>Of 9,551 records, 1,485 were labeled Manhattan. We dropped 86 records without coordinates, found no duplicate project–building pairs, and excluded five more records outside the matched NTA polygons. The 91 excluded records contain 545 counted units.</dd></div>
+          <div><dt>2020–24 ACS five-year estimates</dt><dd>We used tract tables B19025, B11001 and B25070. Nine of 310 Manhattan tracts had zero households and unavailable aggregate income and were excluded from the income rollup.</dd></div>
+          <div><dt>NYC Planning PLUTO 26v2 and 2020 geography</dt><dd>We filtered 858,284 tax lots to 42,504 Manhattan records, dropped 63 unknown residential counts and kept 9,969 genuine zero-unit lots. The 753 lots left unmatched by the spatial join hold 3,693 residential units. NYC Planning provides the 38 NTA polygons and the census tract crosswalk.</dd></div>
+        </dl>
+        <h3>Dark data</h3>
+        <p><strong>Known missing data (DD-Type 1).</strong> HPD records without coordinates and PLUTO lots without unit counts can skew neighborhood totals if omissions cluster. ACS rent ratios marked “not computed” are excluded from the denominator.</p>
+        <p><strong>Missing what matters (DD-Type 5).</strong> The HPD file tracks projects counted under the city’s housing plans. It covers a subset of affordable housing and cannot show the full distribution of public, rent-regulated or unsubsidized low-cost housing.</p>
+        <p><strong>Changes with time (DD-Type 7).</strong> A neighborhood’s 2020–24 ACS income may differ substantially from its income when an earlier HPD project began.</p>
+      </div>
+    </section>
 
-<div class="table-wrap">
-<table>
-  <thead><tr><th>Dataset</th><th>Source</th><th>Used for</th></tr></thead>
-  <tbody>
-    <tr><td>Affordable Housing Production by Building (downloaded Nov 2, 2026)</td><td>NYC HPD, NYC Open Data</td><td>Affordable units, start dates, construction type, building points</td></tr>
-    <tr><td>ACS 2020–24 5-year: B19025, B11001, B25070</td><td>U.S. Census Bureau</td><td>Aggregate income, households, rent burden by tract</td></tr>
-    <tr><td>PLUTO 26v2</td><td>NYC Dept. of City Planning</td><td>Residential units per tax lot (denominator)</td></tr>
-    <tr><td>2020 NTAs and 2020 census tracts</td><td>NYC Dept. of City Planning</td><td>Neighborhood boundaries and the tract → NTA crosswalk</td></tr>
-  </tbody>
-</table>
-</div>
+    <section class="chapter shell" id="methods" aria-labelledby="methods-title">
+      <h2 id="methods-title">Methods and validation</h2>
+      <div class="chapter-body">
+        <p><strong>Assign points to neighborhoods.</strong> GeoPandas projects HPD and PLUTO longitude and latitude from WGS84 to NAD83 New York Long Island State Plane (EPSG:2263), a local CRS in US survey feet. An inner spatial join with <code>within</code> assigns building and tax-lot points to 2020 NTAs on one consistent geography. It matched 1,394 of 1,399 geocoded HPD records and 41,688 of 42,047 PLUTO lots with coordinates and known unit counts.</p>
+        <p><strong>Aggregate counts before dividing.</strong> The Planning crosswalk links each ACS tract to an NTA by GEOID. Mean income is aggregate household income divided by households. Rent burden and severe burden count renters paying at least 30% and 50% of household income in gross rent, respectively, among renters with computable ratios. HPD provision divides counted HPD units by PLUTO residential units and multiplies by 1,000. Six NTAs lack usable comparison rates. Pearson correlations weight each of the 32 remaining NTAs equally.</p>
+        <p><strong>Set transparent map breaks.</strong> Rounded, fixed income classes preserve a consistent scale as the timeline changes. Figure 2 uses different, fixed breaks for each measure to show its spread. Hatching denotes unavailable values, and the provision legend distinguishes a zero numerator when the denominator is positive.</p>
+        <p><strong>Check the joins and the findings.</strong> The notebook’s tract representative-point check agreed with the Planning crosswalk for all 309 matched points. The final pipeline rejects duplicate spatial matches. The rebuilt income, HPD, PLUTO and rent-burden measures agree with the checked-in combined table across all 38 NTAs. The full-sample and 31-NTA results show the sensitivity to Stuyvesant Town.</p>
+      </div>
+    </section>
 
-<h3>Cleaning steps and records affected</h3>
-<div class="table-wrap">
-<table>
-  <thead><tr><th>Step</th><th class="num">Records</th><th>Why</th></tr></thead>
-  <tbody>
-    <tr><td>HPD: keep Manhattan</td><td class="num">9,551 → 1,485</td><td>Study area</td></tr>
-    <tr><td>HPD: drop missing coordinates</td><td class="num">−86</td><td>Cannot be placed in an NTA. HPD does not publish locations for some buildings.</td></tr>
-    <tr><td>HPD: deduplicate (Project ID, Building ID)</td><td class="num">0 removed</td><td>Guards against double counting</td></tr>
-    <tr><td>HPD: points outside NTA polygons</td><td class="num">−5</td><td>Fall on piers or the shoreline. 1,394 records (73,793 units) remain, and 545 units are lost in total.</td></tr>
-    <tr><td>ACS: Manhattan tracts</td><td class="num">310</td><td>Study area</td></tr>
-    <tr><td>ACS: drop tracts with 0 households</td><td class="num">−9</td><td>Income is undefined (parks, islands)</td></tr>
-    <tr><td>PLUTO: keep Manhattan</td><td class="num">858,284 → 42,504</td><td>Study area</td></tr>
-    <tr><td>PLUTO: drop missing residential-unit counts</td><td class="num">−63</td><td>Unknown is not zero. We kept 9,969 zero-unit lots because they are valid non-residential lots.</td></tr>
-    <tr><td>PLUTO: lots without coordinates or outside NTAs</td><td class="num">−753</td><td>They hold 3,693 of 958,956 units (0.39%)</td></tr>
-  </tbody>
-</table>
-</div>
+    <section class="chapter shell" id="limitations" aria-labelledby="limits-title">
+      <h2 id="limits-title">Limitations and future work</h2>
+      <div class="chapter-body">
+        <p>The HPD numerator measures cumulative starts, including preservation, against a PLUTO stock snapshot. These figures describe neighborhood-level associations. Household eligibility, who ultimately occupied units, and causal effects remain outside the analysis. ACS margins of error are unpropagated, and mean income can hide inequality within NTAs.</p>
+        <p>Repeating the analysis at tract or community-district scale would test sensitivity to boundary choices, known as the modifiable areal unit problem. Aligning ACS periods with project starts, examining HPD affordability bands and adding other affordable housing inventories would clarify who the recorded investment could serve.</p>
+      </div>
+    </section>
 
-<p>Six NTAs have no households or residential units: Central Park, Highbridge Park, Inwood Hill Park, Randall’s Island, United Nations and the Battery/Governors Island area. We exclude them, which leaves <strong>32 NTAs</strong> for rates and correlations.</p>
+    <section class="chapter shell" id="reproducibility" aria-labelledby="repro-title">
+      <h2 id="repro-title">Reproduce the analysis</h2>
+      <div class="chapter-body">
+        <p>Clone the repository, use Python 3.12 and run these commands at the repository root. Open <code>main.ipynb</code> and select <strong>Restart Kernel and Run All Cells</strong> to rebuild the processed tables and figures. Use <code>python main.py</code> to regenerate only the five final figures.</p>
+        <pre><code>python -m pip install -r requirements.txt
+python -m jupyter notebook main.ipynb</code></pre>
+        <p>The raw snapshots are in <code>data/raw/</code>. Reusable processing and plotting functions are in <code>analysis/</code>, and the original notebooks are in <code>notebooks/</code>. The README lists source downloads and instructions for updating the published figures.</p>
+        <ul class="repo-links">
+          <li><a href="https://github.com/aashnijoshi/manhattan-housing-affordability">Repository</a></li>
+          <li><a href="https://github.com/aashnijoshi/manhattan-housing-affordability/blob/main/main.ipynb">Analysis notebook</a></li>
+          <li><a href="https://github.com/aashnijoshi/manhattan-housing-affordability#data-sources">Data and sources</a></li>
+        </ul>
+      </div>
+    </section>
 
-<h3>What is missing: Dark Data</h3>
-<ul>
-  <li><strong>DD-Type 1, data we know are missing:</strong> the 86 HPD records without coordinates. If they cluster in particular neighborhoods, those NTAs are undercounted.</li>
-  <li><strong>DD-Type 2, data we don’t know are missing:</strong> HPD covers only HPD-supported units. Rent-stabilized, NYCHA and other non-HPD affordable housing is invisible here, so “affordable housing” is understated, most likely in neighborhoods with large public housing stock.</li>
-  <li><strong>DD-Type 7, changes with time:</strong> HPD starts span 2014–2026, but income and rent burden are a single 2020–24 snapshot and PLUTO is a 2026 snapshot. Neighborhoods that gentrified during the period are compared against their current, not their past, conditions.</li>
-  <li><strong>DD-Type 8, definitions of data:</strong> “affordable” is defined by HPD’s AMI bands, which can exceed local incomes, and “rent-burdened” uses a fixed 30% threshold. Different definitions could change the patterns.</li>
-  <li><strong>DD-Type 9, summaries of data:</strong> NTA means hide internal inequality. A neighborhood with very rich and very poor blocks can have a middling mean.</li>
-  <li><strong>DD-Type 10, measurement error:</strong> ACS values are survey estimates with margins of error that we do not propagate, so small differences between NTAs may not be real.</li>
-</ul>
+    <section class="chapter shell" id="ai" aria-labelledby="ai-title">
+      <h2 id="ai-title">AI disclosure</h2>
+      <div class="chapter-body">
+        <p>Claude assisted with formatting and grammar. OpenAI Codex assisted with the final figure code, analytical cross-checks, and the design, editing and testing of this site. The findings come from the repository’s Python analysis and source files.</p>
+      </div>
+    </section>
 
-<!-- ============================ 3. METHODS ============================ -->
-<h2 id="methods">3. Methods</h2>
+    <section class="chapter shell" id="references" aria-labelledby="refs-title">
+      <h2 id="refs-title">References</h2>
+      <ul class="chapter-body references">
+        <li><a href="https://data.cityofnewyork.us/d/hg8x-zxpr">NYC HPD. Affordable Housing Production by Building.</a> NYC Open Data snapshot downloaded November 2, 2026.</li>
+        <li>U.S. Census Bureau. 2020–2024 American Community Survey five-year estimates. Tables <a href="https://data.census.gov/table/ACSDT5Y2024.B19025">B19025</a>, <a href="https://data.census.gov/table/ACSDT5Y2024.B11001">B11001</a> and <a href="https://data.census.gov/table/ACSDT5Y2024.B25070">B25070</a>.</li>
+        <li>NYC Department of City Planning. <a href="https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/pluto_readme.pdf">PLUTO 26v2 documentation</a>, <a href="https://data.cityofnewyork.us/d/9nt8-h7nd">2020 Neighborhood Tabulation Areas</a> and <a href="https://data.cityofnewyork.us/d/63ge-mke6">2020 Census Tracts</a>.</li>
+        <li>David J. Hand (2020). <a href="https://press.princeton.edu/books/hardcover/9780691182377/dark-data"><cite>Dark Data: Why What You Don’t Know Matters.</cite></a> Princeton University Press.</li>
+        <li>Stan Openshaw (1984). <cite>The Modifiable Areal Unit Problem.</cite> Geo Books.</li>
+      </ul>
+    </section>
+  </main>
 
-<p>The pipeline runs from raw files to figures in a single notebook (<code>main.ipynb</code>), with reusable functions in <code>analysis/</code>. The core operations are as follows.</p>
-
-<ol>
-  <li><strong>Projection.</strong> All layers are reprojected to <strong>EPSG:2263</strong> (NAD83 / New York Long Island State Plane, US feet). It is the city’s standard local projected CRS. It keeps distortion minimal over Manhattan, and its linear units make point-in-polygon tests and map geometry exact at this scale. HPD and PLUTO coordinates arrive in WGS84 (EPSG:4326) and are converted with <code>points_lonlat</code>.</li>
-  <li><strong>Spatial join, HPD → NTA (results depend on this).</strong> We joined HPD building points (left layer) to the 2020 NTA polygons (right layer) with an <strong>inner join, predicate <code>within</code></strong> (<code>spatial_join_to_nta</code>). <strong>1,394 of 1,399 geocoded records matched</strong>, and the code checks that no point matched two NTAs. A spatial join is needed because the HPD file has no NTA field.</li>
-  <li><strong>Spatial join, PLUTO → NTA.</strong> We used the same point-in-polygon rule for tax-lot centroids: 41,688 of 42,047 geocoded lots matched. Summed residential units give each NTA’s housing stock.</li>
-  <li><strong>Attribute join and aggregation, ACS → NTA.</strong> Tracts nest within NTAs, so we joined each tract’s ACS values to its NTA by GEOID through DCP’s crosswalk. Then we <em>summed counts before dividing</em>. Mean income is Σ aggregate income ÷ Σ households. Rent burden is Σ renters paying 30% or more ÷ Σ renters with a computable ratio. Averaging tract percentages would let small tracts count as much as large ones.</li>
-  <li><strong>Normalization.</strong> HPD provision is HPD counted units ÷ PLUTO residential units × 1,000. Raw counts mostly reflect neighborhood size. A per-1,000-homes rate compares how intensively HPD acted.</li>
-  <li><strong>Association.</strong> Pearson correlations across the 32 NTAs, each NTA weighted equally. We also re-ran them without Stuyvesant Town, because one deal there accounts for 5,000 units.</li>
-</ol>
-
-<p><strong>Validation.</strong> Every filter logs rows removed (<code>record_drops</code>). We checked the joins for unmatched records and for points matching more than one NTA. We rebuilt the NTA measures independently from raw data (<code>build_visualization_data</code>), and income, rent burden, HPD units and residential units match the notebook outputs exactly. The whole pipeline also re-runs cleanly from a fresh clone.</p>
-
-<!-- ============================ 4. RESULTS ============================ -->
-<h2 id="results">4. Results</h2>
-
-<p>Figure 1 shows where HPD projects started over time, on top of neighborhood income.</p>
-
-<figure class="wide">
-  <iframe src="figures/map_income_hpd_buildings.html" title="Figure 1: interactive map of HPD project starts over neighborhood mean household income" loading="lazy"></iframe>
-  <p class="open-link"><a href="figures/map_income_hpd_buildings.html" target="_blank" rel="noopener">Open Figure 1 full screen ↗</a></p>
-  <figcaption>
-    <p><span class="label">Figure 1.</span> HPD project starts (points, by construction type) over NTA mean household income in 2024 dollars, with a timeline slider for 2014–2026.</p>
-    <p class="why"><strong>Why this figure:</strong> it answers the “where and when” part of the research question in one view. The timeline shows whether production shifted between neighborhoods over the period, which a static map cannot. <strong>Classification:</strong> fixed manual breaks at $100k, $150k, $200k and $300k. Rounded dollar thresholds are easy to read and stay constant across every timeline year. Quantile breaks would not add meaning for 32 areas with one very high outlier (Tribeca, $510k). Sources: ACS 2020–24 (B19025, B11001); NYC HPD; NYC Planning NTAs.</p>
-  </figcaption>
-</figure>
-
-<p>HPD starts cluster in Harlem, East Harlem, Washington Heights and the Lower East Side, where mean income is mostly below $150k. The wealthiest areas, such as the Upper East Side, Tribeca and the West Village, have few. Annual production peaked in 2018–19 (about 10,000 units a year) and dropped sharply in 2020.</p>
-
-<figure class="wide">
-  <iframe src="figures/map_housing_need_and_provision.html" title="Figure 2: interactive map comparing rent burden, severe rent burden and HPD provision" loading="lazy"></iframe>
-  <p class="open-link"><a href="figures/map_housing_need_and_provision.html" target="_blank" rel="noopener">Open Figure 2 full screen ↗</a></p>
-  <figcaption>
-    <p><span class="label">Figure 2.</span> Rent burden, severe rent burden (% of renters with a computable ratio) and HPD units per 1,000 residential units by NTA. Use the dropdown to switch measures.</p>
-    <p class="why"><strong>Why this figure:</strong> it puts need and provision on the same geography so readers can see where they line up and where they diverge. Switching between measures makes the comparison possible without side-by-side maps that would each be too small. <strong>Classification:</strong> fixed manual breaks tailored to each measure’s range (for example, 40/45/50/55% for rent burden), so each map shows its own spread. Read the legend after switching. Missing values are hatched. Sources: ACS 2020–24 (B25070); NYC HPD; PLUTO 26v2; NYC Planning NTAs.</p>
-  </figcaption>
-</figure>
-
-<p>Rent burden is highest in northern Manhattan, peaking at 59% in Washington Heights (South), and lowest in Stuyvesant Town (35%). HPD provision is also highest uptown, but it peaks in Stuyvesant Town (444 per 1,000).</p>
-
-<figure class="wide">
-  <img src="figures/income_housing_outcomes.png" alt="Figure 3: two scatter plots of mean household income against HPD units per 1,000 residential units (r = −0.52) and against rent burden (r = −0.77)" loading="lazy">
-  <figcaption>
-    <p><span class="label">Figure 3.</span> Mean household income against HPD provision (left) and rent burden (right). Each dot is one NTA (n = 32).</p>
-    <p class="why"><strong>Why this figure:</strong> scatter plots are the direct way to show the relationship the research question asks about, and they make the outlier visible instead of hiding it in a coefficient. Both y-axes start at zero.</p>
-  </figcaption>
-</figure>
-
-<p>Figure 3 shows a clear income gradient. Higher-income NTAs have fewer HPD units per home (r = −0.52, or −0.72 without Stuyvesant Town) and lower rent burden (r = −0.77).</p>
-
-<figure class="wide">
-  <img src="figures/hpd_units_by_neighborhood_and_type.png" alt="Figure 4: horizontal stacked bar chart of HPD units by construction type for the ten NTAs with the most units" loading="lazy">
-  <figcaption>
-    <p><span class="label">Figure 4.</span> HPD counted units for the ten NTAs with the most units, split into preservation and new construction, 2014–June 2026.</p>
-    <p class="why"><strong>Why this figure:</strong> it explains what the totals in Figures 1–3 are made of. A horizontal stacked bar keeps the long neighborhood names readable without angled labels and shows both the total and the mix.</p>
-  </figcaption>
-</figure>
-
-<p>Preservation makes up 78% of all units. Stuyvesant Town’s 5,000 units are entirely one preservation agreement, and that agreement explains its outlier position.</p>
-
-<figure class="wide">
-  <img src="figures/rent_burden_vs_hpd_provision.png" alt="Figure 5: scatter plot of rent burden against HPD units per 1,000 residential units with median lines" loading="lazy">
-  <figcaption>
-    <p><span class="label">Figure 5.</span> Rent burden against HPD provision by NTA, with dashed median lines (n = 32).</p>
-    <p class="why"><strong>Why this figure:</strong> it tests the policy question directly, whether provision tracks need. The median lines split NTAs into high- and low-need, high- and low-provision groups.</p>
-  </figcaption>
-</figure>
-
-<p>Overall, provision tracks need only weakly (r = +0.22). Without Stuyvesant Town it rises to +0.68. Some above-median-burden areas, such as Morningside Heights (52% burdened, 22 units per 1,000) and Washington Heights (North) (52%, 43), receive below-median provision. Washington Heights (South) has the highest burden (59%) but less than half the provision of East Harlem (South), which has the most outside Stuyvesant Town (282 per 1,000).</p>
-
-<p><strong>Were we surprised?</strong> The income gradient was expected, since HPD targets lower-income areas. We did not expect how much a single preservation deal can change the citywide picture, or that preservation outnumbers new construction about 3.5 to 1.</p>
-
-<p><strong>Ecological fallacy.</strong> These are neighborhood-level associations. They do not show that low-income <em>households</em> received HPD units, or that any individual is rent-burdened. They are correlations, not evidence that income causes HPD placement, or the reverse.</p>
-
-<!-- ============================ 5. LIMITATIONS ============================ -->
-<h2 id="limitations">5. Limitations &amp; Future Work</h2>
-
-<p><strong>What we can claim:</strong> across Manhattan NTAs, HPD units per home are higher where income is lower and rent burden is higher, with one strong outlier. <strong>What we cannot claim:</strong> causation, household-level outcomes, or anything about affordability outside HPD programs. With n = 32, the correlations are sensitive to single neighborhoods, and ACS margins of error are not propagated. The time periods of the measures do not match.</p>
-
-<p><strong>Future work:</strong> repeat the analysis at tract level to test MAUP sensitivity; add rent-stabilized and NYCHA units; compare earlier ACS periods against each HPD start year; weight by AMI band to ask whether “affordable” units match local incomes; and extend to all five boroughs.</p>
-
-<!-- ============================ 6. REPRODUCIBILITY ============================ -->
-<h2 id="reproducibility">6. Reproducibility</h2>
-
-<p>Everything is in the <a href="https://github.com/aashnijoshi/manhattan-housing-affordability">GitHub repository</a>:</p>
-<pre>main.ipynb          single entry point (Restart &amp; Run All)
-analysis/           data_processing.py (cleaning, joins, aggregation)
-                    visualize.py (final maps and charts)
-data/raw/           all source files, committed
-data/processed/     outputs written by the code
-visualizations/     figures written by the code
-notebooks/          original step-by-step notebooks</pre>
-<ol>
-  <li>Use Python 3.11 or newer and run <code>pip install -r requirements.txt</code>.</li>
-  <li>Open <code>main.ipynb</code> from the repository root and run <strong>Kernel → Restart &amp; Run All</strong>.</li>
-</ol>
-<p>All raw data are committed in <code>data/raw/</code>. The README lists the download link and steps for each dataset: NYC Open Data (HPD), data.census.gov (ACS) and NYC Planning (PLUTO, NTAs, tracts).</p>
-
-<!-- ============================ 7. AI DISCLOSURE ============================ -->
-<h2 id="ai">7. AI Disclosure</h2>
-
-<p>We used Claude to format and check grammar. All analysis decisions, code and figures were done by the team. Every number on this page comes from our pipeline’s output.</p>
-
-</main>
-
-<footer>
-  <h2>References</h2>
-  <ul>
-    <li>NYC Department of Housing Preservation and Development. <em>Affordable Housing Production by Building.</em> NYC Open Data, dataset hg8x-zxpr. Accessed Nov 2, 2026.</li>
-    <li>U.S. Census Bureau. <em>American Community Survey 2020–2024 5-Year Estimates</em>, Tables B19025, B11001, B25070. data.census.gov.</li>
-    <li>NYC Department of City Planning. <em>PLUTO 26v2</em>; <em>2020 Neighborhood Tabulation Areas</em>; <em>2020 Census Tracts</em>.</li>
-    <li>Hand, D. J. (2020). <em>Dark Data: Why What You Don’t Know Matters.</em> Princeton University Press.</li>
-    <li>Openshaw, S. (1984). <em>The Modifiable Areal Unit Problem.</em> Geo Books.</li>
-  </ul>
-</footer>
-
-<script>
-  // Size each embedded map to its content (same-origin on GitHub Pages).
-  document.querySelectorAll("figure.wide iframe").forEach(function (frame) {
-    function fit() {
-      try {
-        var doc = frame.contentDocument;
-        if (doc && doc.body) frame.style.height = (doc.documentElement.scrollHeight + 4) + "px";
-      } catch (e) { /* keep CSS height */ }
-    }
-    frame.addEventListener("load", function () {
-      fit();
-      try { new ResizeObserver(fit).observe(frame.contentDocument.documentElement); } catch (e) {}
-    });
-  });
-</script>
+  <footer class="footer shell">
+    <p>CYPLAN 101 · UC Berkeley · Group 28</p>
+    <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+  </footer>
 </body>
 </html>
